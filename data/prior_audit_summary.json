@@ -1,0 +1,181 @@
+{
+  "bugs_found": [
+    {
+      "description": "Principal sqrt(z) branch cut along (-inf, 0] flips Im(k) sign for Im(z) < 0, inverting the naive (s, t) momentum-sign labels relative to physical/unphysical Riemann sheets (Im k_1, Im k_2). Quantified across ALL 48,000 rows.",
+      "id": "BUG-1",
+      "locator": "solve.cpp:5,7,46,59",
+      "roots_inverted": 96929,
+      "severity": "major"
+    },
+    {
+      "canceled_pole_counterexample_S11_minus_1": 0.0,
+      "canceled_pole_counterexample_det": 0.0,
+      "description": "Cleared determinant (m-z)*det(I - i K P) retains spurious factor (m-z) when couplings vanish or cancel; despite README instructing 'Reject canceled poles', solve.cpp performs zero cancellation/residue check.",
+      "id": "BUG-2",
+      "locator": "solve.cpp:6-9,48-60",
+      "severity": "major"
+    },
+    {
+      "description": "conversion = inel/512 divides the sum of |S_12|^2 by all 512 grid points on [0, 2.5], including z < d where channel 2 is closed (S_12 = 0), diluting the mean inelasticity by 2.5 / (2.5 - d) (up to 3.125x at d = 1.6 -> actually 2.5/0.9 = 2.778x).",
+      "id": "BUG-3",
+      "locator": "solve.cpp:41",
+      "max_dilution_factor_observed": 2.7826086956521743,
+      "severity": "moderate"
+    },
+    {
+      "description": "Unitarity check tests only |S_11|^2 + |S_12|^2 - 1 for z > d; omits elastic unitarity |S_11|^2 - 1 for 0 < z < d, omits channel-2 unitarity |S_12|^2 + |S_22|^2 - 1, and omits S_12 = S_21 reciprocity.",
+      "id": "BUG-4",
+      "locator": "solve.cpp:40",
+      "recomputed_elastic_unit_err": 6.661338147750939e-16,
+      "recomputed_s22_unit_err": 6.661338147750939e-16,
+      "severity": "moderate"
+    },
+    {
+      "description": "source_sums [w1, w2] accumulate unweighted |...|^2 over j with z >= d without multiplying by step size dz = 2.5/512 (inflating integrals by 204.8x and coupling to grid resolution).",
+      "examples": [
+        {
+          "d": 1.6,
+          "dz_times_source_sums": [
+            0.7549513769531251,
+            0.0088943640625
+          ],
+          "idx": 0,
+          "reported_source_sums": [
+            154.614042,
+            1.82156576
+          ],
+          "task": 0
+        },
+        {
+          "d": 1.6,
+          "dz_times_source_sums": [
+            0.8812737543945313,
+            0.0018792966860351563
+          ],
+          "idx": 600,
+          "reported_source_sums": [
+            180.4848649,
+            0.3848799613
+          ],
+          "task": 0
+        }
+      ],
+      "id": "BUG-5",
+      "locator": "solve.cpp:42,44",
+      "severity": "minor"
+    },
+    {
+      "description": "Finite-difference derivative (h=1e-6), fixed box |z|<4, and 1e-5 dedup threshold can miss deep/distant poles or misclassify close poles; README states 'no QCD input or physical mass calibration'.",
+      "id": "BUG-6",
+      "locator": "solve.cpp:52,54,56-57",
+      "rows_missing_4_sheet_labels": 14339,
+      "severity": "minor"
+    }
+  ],
+  "code_checks": {
+    "averages_conversion_only_above_d": false,
+    "checks_elastic_unitarity_below_d": true,
+    "checks_im_k_sheet_sign": true,
+    "checks_s22_unitarity": false,
+    "filters_canceled_poles": false,
+    "has_qcd_or_pion_mass_input": false,
+    "multiplies_source_sums_by_dz": false,
+    "uses_principal_sqrt_branch_cut_on_neg_real": true
+  },
+  "corpus_stats": {
+    "a_range": [
+      0,
+      1
+    ],
+    "bare_m_range": [
+      -0.3,
+      0.7
+    ],
+    "d_range": [
+      0.8,
+      1.6
+    ],
+    "l_nonzero_rows": 0,
+    "max_conversion_dilution_ratio_stride600": 2.7826086956521743,
+    "max_recomputed_elastic_unit_err_stride600": 6.661338147750939e-16,
+    "max_recomputed_s22_unit_err_stride600": 6.661338147750939e-16,
+    "max_reported_root_res": 7.598445504e-09,
+    "max_reported_unit_err": 1.110223025e-15,
+    "roots_near_bare_m_within_1e3": 204,
+    "roots_residual_gt_1e8": 0,
+    "roots_with_im_z_neg_sqrt_z_imag_neg": 98858,
+    "roots_with_im_z_neg_sqrt_z_minus_d_imag_neg": 98858,
+    "roots_with_sheet_label_vs_im_k_inversion": 96929,
+    "rows_with_d_lt_08": 0,
+    "rows_with_m_below_0": 14400,
+    "rows_with_missing_4_sheet_labels": 14339,
+    "total_roots": 184242,
+    "total_rows": 48000,
+    "total_trajectories": 1200
+  },
+  "sample_conversion_check": [
+    {
+      "d": 1.6,
+      "dilution_factor": 2.7826086956521743,
+      "idx": 0,
+      "reported_conversion": 0.007662478051,
+      "task": 0,
+      "true_above_d_mean_S12sq": 0.02132167803538712
+    },
+    {
+      "d": 1.6,
+      "dilution_factor": 2.782608695652174,
+      "idx": 600,
+      "reported_conversion": 0.0008368976372,
+      "task": 0,
+      "true_above_d_mean_S12sq": 0.002328758640516514
+    },
+    {
+      "d": 1.6,
+      "dilution_factor": 2.7826086956521743,
+      "idx": 1200,
+      "reported_conversion": 0.006446484811,
+      "task": 0,
+      "true_above_d_mean_S12sq": 0.017938044689888882
+    },
+    {
+      "d": 1.6,
+      "dilution_factor": 2.782608695652174,
+      "idx": 1800,
+      "reported_conversion": 0.009594242607,
+      "task": 0,
+      "true_above_d_mean_S12sq": 0.02669702289731263
+    }
+  ],
+  "scope_note": "Separate forensic audit of prior synthetic dimensionless 2-channel K-matrix toy script (NO QCD input or pion-mass calibration). Excluded from direct QCD physics claims.",
+  "source_files": {
+    "README.md": {
+      "bytes": 950,
+      "sha256": "c2f116a01940c4731fe8ff931987de231479ec8cfa9d534441e82a3f55b46a21"
+    },
+    "results_0.json": {
+      "bytes": 4918981,
+      "sha256": "eacae5bcb0aae13531aee21ad32c6c309f1ff538d190dcc9de1d35dd1b14a7b6"
+    },
+    "results_1.json": {
+      "bytes": 4942141,
+      "sha256": "fa47648d2b9d42bda1b047f18805176e848afd22d80f785536fe5c70da7ace0f"
+    },
+    "results_2.json": {
+      "bytes": 4930016,
+      "sha256": "268a76acf6ff1f2acebb0fec816e40458655cf83056c563d94fd87b10f7e70d9"
+    },
+    "results_3.json": {
+      "bytes": 4937322,
+      "sha256": "83b580c14f9950747b21acea3712b36d35e4010cd844dbff42768fc5249b4efb"
+    },
+    "run.sbatch": {
+      "bytes": 666,
+      "sha256": "0536026406ce02d6540145dbb3d5d3ca6c3261cafa0703f63f447117ec7a45e2"
+    },
+    "solve.cpp": {
+      "bytes": 3044,
+      "sha256": "849d81c8bf378448e52050a79fbed24a107eea7fd93f6175724458f615f6b3c8"
+    }
+  }
+}

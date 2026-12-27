@@ -1,0 +1,77 @@
+{
+  "schema": "pc-manifest/1",
+  "problem_id": "PC-015338",
+  "title": "Light-quark-mass trajectory of the f0(500) pole",
+  "hash_algorithm": "sha256",
+  "file_count": 17,
+  "files": {
+    "LICENSE": {
+      "bytes": 900,
+      "sha256": "1b3264a13556a80ecc3c3598aeb8e81c7bcc947329c0c4f2ad0e9e5897e2f5e7"
+    },
+    "README.md": {
+      "bytes": 4495,
+      "sha256": "6cbe0431987537a1fbd7ded772b5e19f4352f452dba08bb4fdd3a518494a15d9"
+    },
+    "data/arb_trajectory.json": {
+      "bytes": 73496,
+      "sha256": "3297372dbd236f0518c0f333d161b1c6da79e14511b17fb4b36ff0614fff50d0"
+    },
+    "data/cpp17_crosscheck.json": {
+      "bytes": 1554,
+      "sha256": "5493902ce9700a457c815fdc170c28e1efe0d669c0a4f16a69e2176bc93b5c42"
+    },
+    "data/prior_audit_summary.json": {
+      "bytes": 6272,
+      "sha256": "1467aa1ce3705a382196bfafabbe644a964d6db3d49387277e4e68cf830490d0"
+    },
+    "data/sympy_theorems.json": {
+      "bytes": 9620,
+      "sha256": "2c94d1298dc112528e24bb15c9309088aa3fdb64d66fad49e69dc4b76c5da03b"
+    },
+    "log.md": {
+      "bytes": 6670,
+      "sha256": "b60fd2cc35dfe7c1890899fe00207aead155847fff7ce35a9ebfe30fb2c0d45c"
+    },
+    "proof.md": {
+      "bytes": 22404,
+      "sha256": "7dde8fffc9fc2325df205b7db864e2ed81777b6824184bae9bdcfa04fbbe7cd7"
+    },
+    "src/arb_sigma_trajectory.py": {
+      "bytes": 54037,
+      "sha256": "fad7e9fd909e04e1577a8b97625b1cdf7ad30133130be504e05bd88cecd6f7e0"
+    },
+    "src/audit_prior_hpc.py": {
+      "bytes": 14843,
+      "sha256": "a54bd1b56dd0f6e6c14d1d2ec61c93c0defed2453301f106a499875e542f3d7a"
+    },
+    "src/build_manifest.py": {
+      "bytes": 1558,
+      "sha256": "7a7fda378d319377d4049774f0fb509a8715850929374b948ddfab6cab550d82"
+    },
+    "src/pipi_sigma_crosscheck.cpp": {
+      "bytes": 21498,
+      "sha256": "85add6d6c6e8d2603ad4df099a81f867ba5618887f09b9e1f74fc40636013057"
+    },
+    "src/sympy_pipi_theorems.py": {
+      "bytes": 58538,
+      "sha256": "39a79029dc8387ffb67c39136ab949a1f7ee020de3e5ce7cb96ec98b1a5cd470"
+    },
+    "src/tamper_tests.py": {
+      "bytes": 15246,
+      "sha256": "e880e12f063e9897d9ff65f32a2c707921d0bcb237c64e35f1ac6cd1e95de176"
+    },
+    "trace/events.jsonl": {
+      "bytes": 465270,
+      "sha256": "6b70f119a9d11a5c051d677f2bb7befb815b4d6bb2b405455afc0b3741253e09"
+    },
+    "trace/manifest.json": {
+      "bytes": 803,
+      "sha256": "1ea46fd6e2b0a017b11fbd1224dd1b4d12804251047af7af0992b60b877936b6"
+    },
+    "verify.sh": {
+      "bytes": 9226,
+      "sha256": "642f91c1bcb52f9ae01ad1dd7490fbbcf64ea512df065f46a245a822c515f318"
+    }
+  }
+}

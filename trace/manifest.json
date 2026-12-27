@@ -1,0 +1,24 @@
+{
+  "format": "pc-trace/1",
+  "problem": "PC-015338",
+  "models": [
+    "Antigravity CLI session model"
+  ],
+  "harness": "Antigravity CLI",
+  "started": "2026-12-27T19:53:20Z",
+  "ended": "2026-12-27T21:37:43Z",
+  "events": 471,
+  "events_with_time": 471,
+  "complete": false,
+  "omitted": [
+    "Private cluster paths, usernames, project accounts, node hostnames, emails, tokens, session IDs, and Slurm job IDs redacted; long records truncated to 1200 chars; raw internal reasoning blocks omitted. Final post-export packaging/push/issue-creation commands occur after trace snapshot (documented in log.md)."
+  ],
+  "kind": "session",
+  "sources": [
+    {
+      "name": "events.jsonl",
+      "sha256": "6b70f119a9d11a5c051d677f2bb7befb815b4d6bb2b405455afc0b3741253e09",
+      "records": 471
+    }
+  ]
+}

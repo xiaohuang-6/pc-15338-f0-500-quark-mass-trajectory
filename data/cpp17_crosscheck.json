@@ -1,0 +1,13 @@
+{
+  "precision": "long_double_80bit_bcegs97_gl48",
+  "sets": {
+    "HPR08_NLO": {"F_chiral_MeV": 86.103891677903, "sigma_Re_MeV": 443.57079324591, "sigma_Im_MeV": -217.87905610553, "m_coll_MeV": 327.76568492712, "m_bind_MeV": 459.94481964473},
+    "PR10_FitA": {"F_chiral_MeV": 86.079429543058, "sigma_Re_MeV": 453.13610058528, "sigma_Im_MeV": -264.83578953504, "m_coll_MeV": 293.24596524398, "m_bind_MeV": 317.48550203571},
+    "PR10_FitB": {"F_chiral_MeV": 86.417647424044, "sigma_Re_MeV": 473.5711068855, "sigma_Im_MeV": -248.16983642872, "m_coll_MeV": 277.45373438377, "m_bind_MeV": 291.46620496389},
+    "PR10_FitC": {"F_chiral_MeV": 86.784959387123, "sigma_Re_MeV": 465.86409339409, "sigma_Im_MeV": -245.06565940521, "m_coll_MeV": 283.70056043044, "m_bind_MeV": 296.11673905227},
+    "PR10_FitD": {"F_chiral_MeV": 86.181662809453, "sigma_Re_MeV": 455.20115096989, "sigma_Im_MeV": -270.66064941964, "m_coll_MeV": 309.32487285202, "m_bind_MeV": 346.07287227612},
+    "CGL01_BE14_NNLO": {"F_chiral_MeV": 85.819764052921, "sigma_Re_MeV": 424.67876272605, "sigma_Im_MeV": -266.6712225277, "m_coll_MeV": 322.48901203776, "m_bind_MeV": 429.13206247432}
+  },
+  "bnr_391_abs": {"BNR1": 7.2241356028192e-07, "BNR2": 1.7347234759768e-18, "BNR3": 1.4448271205714e-06, "BNR4": 3.5731011343751e-06, "BNR5": 7.9550923880582e-06},
+  "hm_239": {"omega_data_slit": 0.56404726079409, "omega_lhc_slit": 0.3774322991978, "omega_high_slit": 0.058520440008116, "omega_disp_slit": 0.94147955999188, "omega_data_uhp": 0.44979410726604, "omega_lhc_uhp": 0.27468429856293}
+}
