@@ -87,7 +87,7 @@ assert all(live.values()), f"Failed SymPy checks: {[k for k, v in live.items() i
 print(f"SYMPY_REPLAY_OK={sum(live.values())}/{len(live)}")
 PY
 
-# 4. Replay key 80-digit Arb certifications & cross-check against ISO C++17 binary (compiled in tmpdir!)
+# 4. Replay key 65-digit Arb certifications & cross-check against ISO C++17 binary (compiled in tmpdir!)
 TMPDIR_BIN="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR_BIN"' EXIT
 g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror -o "$TMPDIR_BIN/pipi_sigma_crosscheck" src/pipi_sigma_crosscheck.cpp -lm
@@ -141,14 +141,48 @@ for r1, r2 in zip(hm_live["rows"], arb_stored["harmonic_measure_bounds"]["rows"]
 assert abs(hm_live["rows"][1]["omega_data_slit"] - cpp_live["hm_239"]["omega_data_slit"]) < 1e-10
 assert abs(hm_live["rows"][1]["omega_disp_slit"] - cpp_live["hm_239"]["omega_disp_slit"]) < 1e-10
 
-# Verify all stored Arb checks passed
+# Verify all stored Arb checks passed (incl. Rev-1 rigorous AD/Bernstein/2D-Krawczyk/exact-s=4 certs)
 assert arb_stored["all_checks_passed"], f"Stored Arb checks failed: {arb_stored['checks']}"
+assert arb_stored["checks"]["s4_exact_limit_below_and_above_lt_1e18"]
+assert arb_stored["checks"]["s2_basis_matches_direct_pw_lt_1e50"]
+n_pole_cert = 0
+n_coll_cert = 0
+n_bind_cert = 0
+for name in ("HPR08_NLO", "PR10_FitA", "PR10_FitB", "PR10_FitC", "PR10_FitD", "CGL01_BE14_NNLO"):
+    t = arb_stored["trajectories"][name]
+    mc = t["m_pi_coll"]
+    assert mc["krawczyk_2d_certified"] and mc["weighted_contraction"] < 1.0
+    assert mc["double_zero_nondegenerate"] and mc["g_ss_sign"] * mc["g_m_sign"] == -1
+    assert mc["final_K_rad_sd"] < mc["uniqueness_box_rs_sd"]
+    n_coll_cert += 1
+    mb = t["m_pi_bind"]
+    assert mb["krawczyk_1d_certified"] and mb["contraction_factor"] < 1.0
+    assert mb["transversal_dD_dm_nonzero"] and mb["sA_lt_4_and_t2_pos"] and mb["bound_state_verified_at_plus_0p5MeV"]
+    assert mb["final_K_rad_MeV"] < mb["uniqueness_box_rm_MeV"]
+    n_bind_cert += 1
+    for b in t["benchmarks"].values():
+        if "krawczyk_certified" in b:
+            assert b["krawczyk_certified"] and b["contraction_factor"] < 1.0
+            assert b["final_K_rad_sd"] < b["uniqueness_box_rad_sd"]
+            n_pole_cert += 1
+assert n_pole_cert == 23 and n_coll_cert == 6 and n_bind_cert == 6
+
+# Verify harmonic-measure metadata & Blaschke accounting for interior Sheet-I poles
+hm_meta = arb_stored["harmonic_measure_bounds"]
+assert "cut_error_bounds" in hm_meta and "statement_scope" in hm_meta
+bs_flags = {r["label"]: r["interior_sheetI_pole_present"] for r in hm_meta["rows"]}
+assert bs_flags["hadspec_330_bs"] and bs_flags["hadspec_391_bs"]
+assert not bs_flags["phys_139.57"] and not bs_flags["hadspec_239"]
+for r in hm_meta["rows"]:
+    if r["interior_sheetI_pole_present"]:
+        assert 0.0 < r["blaschke_modulus_at_sp"] < 1.0
+
 # C++17 48-pt GL near the integrable log cusp at c = 1 - r = 0.058 achieves ~8e-6 (Arb closed-form achieves < 2e-63!)
 assert max(cpp_live["bnr_391_abs"].values()) < 1e-5
-print(f"ARB_CPP17_CROSSCHECK_OK sets=6 max_diff_MeV={max_diff_MeV:.3e} bnr_cpp17_max={max(cpp_live['bnr_391_abs'].values()):.3e} bnr_arb_lt_1e30=True")
+print(f"ARB_CPP17_CROSSCHECK_OK sets=6 max_diff_MeV={max_diff_MeV:.3e} bnr_cpp17_max={max(cpp_live['bnr_391_abs'].values()):.3e} bnr_arb_lt_1e30=True poles_cert={n_pole_cert}/23 coll_cert={n_coll_cert}/6 bind_cert={n_bind_cert}/6")
 PY
 
-# 5. Tamper tests (22/22 real math/physics + manifest/trace rejections)
+# 5. Tamper tests (27/27 real math/physics + manifest/trace + Rev-1 cert rejections)
 python3 -B src/tamper_tests.py
 
 # 6. Privacy / leak scan + Markdown math-delimiter balance check

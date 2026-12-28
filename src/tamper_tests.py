@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""22 real physics/math + manifest/trace tamper tests for PC-015338.
+"""27 real physics/math + manifest/trace + Rev-1 certification tamper tests for PC-015338.
 
 Every test constructs a concrete corrupted input (flipped sign, wrong factor, perturbed
 manifest byte, broken unitarity, broken BNR moment, inverted branch sheet, wrong F_pi
@@ -167,7 +167,7 @@ def run_all_tests():
         F = ast_mod.solve_chiral_F(lecs, order=6)
         mv = ast_mod.A(ast_mod.MPI_PHYS)
         amp = ast_mod.MiamAmp(mv, F, lecs, order=6, ch="00")
-        sp_p = ast_mod.find_complex_root(amp.denom_II, (ast_mod.C("0.453", "0.265") / mv)**2)
+        sp_p = ast_mod.find_complex_root(amp, (ast_mod.C("0.453", "0.265") / mv)**2)
         t2 = ast_mod.eval_t2_dim(sp_p, amp.bc, "00")
         wrong_D = amp.denom_I(sp_p) - acb(0, 2) * ast_mod.sig_uhp_dim(sp_p) * t2 * t2
         assert abs(wrong_D) < ast_mod.arb("1e-10")
@@ -298,6 +298,52 @@ def run_all_tests():
         c_mb_tampered = cpp_d["sets"]["PR10_FitA"]["m_bind_MeV"] + 1.0
         assert abs(a_mb - c_mb_tampered) < 1e-4
 
+    # ---- Group E: Rev-1 rigorous AD / Krawczyk / exact-threshold / Blaschke tamper tests (5 tests) ----
+    def t23_krawczyk_shifted_seed_rejected():
+        lecs = ast_mod.LEC_SETS["PR10_FitA"]
+        F = ast_mod.solve_chiral_F(lecs, order=6)
+        mv = ast_mod.A(ast_mod.MPI_PHYS)
+        amp = ast_mod.MiamAmp(mv, F, lecs, order=6, ch="00")
+        # Shift seed by +0.05 in s_d (well outside box_rad=1e-6): Krawczyk MUST NOT certify!
+        sp_bad = (ast_mod.C("0.453", "0.265") / mv)**2 + ast_mod.A("0.05")
+        res = ast_mod.certify_complex_pole(amp, sp_bad, sheet="II", box_rad="1e-6", n_gl=48)
+        assert res["certified"]
+
+    def t24_collision_2d_krawczyk_rejects_canceled_s2():
+        lecs = ast_mod.LEC_SETS["PR10_FitA"]
+        F = ast_mod.solve_chiral_F(lecs, order=6)
+        # Try certifying near the canceled double zero s_2 = 0.5 (where t_2 = 0): MUST reject!
+        try:
+            res = ast_mod.certify_collision_2d_krawczyk(
+                F, lecs, 6, ast_mod.A("0.5"), ast_mod.A("0.29325"), rs_init="1e-5", rm_init="1e-5"
+            )
+            assert res["certified"]
+        except (AssertionError, ValueError):
+            raise AssertionError("Rejected canceled double zero s_2 = 0.5 as expected")
+
+    def t25_threshold_exact_s4_k4_tamper_rejected():
+        pi = ast_mod.pi_arb()
+        N = 16 * pi**2
+        exact = ast_mod.bcegs_loop_funcs_threshold()
+        k4_wrong = (pi**2) / (36 * N**2)  # drops -24!
+        assert abs(exact[4] - k4_wrong) < ast_mod.arb("1e-10")
+
+    def t26_safe_bisect_never_collapses_uncertain_midpoint():
+        # Constant zero-containing ball at midpoint must leave uncollapsed bracket a < b!
+        def f_unc(x):
+            if abs(x - ast_mod.A("0.5")) < ast_mod.A("0.05"):
+                return ast_mod.arb(0, ast_mod.A("0.1"))
+            return x - ast_mod.A("0.5")
+        a, b, ok = ast_mod.safe_bisect(f_unc, ast_mod.A("0.0"), ast_mod.A("1.0"))
+        assert ok and a == b  # MUST reject because a < b is preserved!
+
+    def t27_blaschke_interior_pole_unit_boundary_and_suppression():
+        # On boundary q in R, |B(q)| == 1; inside H, |B(q)| < 1 (cannot omit 1/|B|!).
+        q_B = acb(ast_mod.A("0"), ast_mod.A("2.5"))
+        q_int = acb(ast_mod.A("0.2"), ast_mod.A("2.0"))
+        B_int = abs((q_int - q_B) / (q_int - q_B.conjugate()))
+        assert B_int >= ast_mod.arb(1)  # MUST reject because |B(q_int)| < 1!
+
     tests = [
         ("t01_manifest_byte_flip_data", t01_manifest_byte_flip_data),
         ("t02_manifest_byte_flip_src", t02_manifest_byte_flip_src),
@@ -321,6 +367,11 @@ def run_all_tests():
         ("t20_harmonic_measure_bounds_violated", t20_harmonic_measure_bounds_violated),
         ("t21_prior_solve_cpp_canceled_pole_not_zero", t21_prior_solve_cpp_canceled_pole_not_zero),
         ("t22_crosscheck_cpp17_tolerance_enforced", t22_crosscheck_cpp17_tolerance_enforced),
+        ("t23_krawczyk_shifted_seed_rejected", t23_krawczyk_shifted_seed_rejected),
+        ("t24_collision_2d_krawczyk_rejects_canceled_s2", t24_collision_2d_krawczyk_rejects_canceled_s2),
+        ("t25_threshold_exact_s4_k4_tamper_rejected", t25_threshold_exact_s4_k4_tamper_rejected),
+        ("t26_safe_bisect_never_collapses_uncertain_midpoint", t26_safe_bisect_never_collapses_uncertain_midpoint),
+        ("t27_blaschke_interior_pole_unit_boundary_and_suppression", t27_blaschke_interior_pole_unit_boundary_and_suppression),
     ]
 
     for name, fn in tests:
